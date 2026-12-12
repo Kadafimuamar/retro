@@ -1,4 +1,5 @@
 #include "Api.h"
+#include "Catalogue.h"
 #include "Covers.h"
 #include "Library.h"
 #include "Frontend.h"
@@ -120,6 +121,11 @@ void UiTests::shelfNavigation()
     QVERIFY(store->reset(game));
     QTRY_VERIFY(hasCover(shell, cover));
 
+    // Home must never toggle the hidden grid's current game.
+    QTest::keyClick(window, Qt::Key_F);
+    QVERIFY(!api.library()->byId("first")->favorite());
+    QVERIFY(!api.library()->byId("second")->favorite());
+
     QTest::keyClick(window, Qt::Key_Down);
     QTest::keyClick(window, Qt::Key_Return);
     QTRY_COMPARE(shell->property("page").toString(), QString("collections"));
@@ -134,9 +140,38 @@ void UiTests::shelfNavigation()
     QTest::keyClick(window, Qt::Key_Escape);
     QTRY_VERIFY(shell->property("page").toString().isEmpty());
 
+    QTest::keyClick(window, Qt::Key_Right);
+    QTest::keyClick(window, Qt::Key_Return);
+    QTRY_COMPARE(shell->property("page").toString(), QString("missing"));
+    auto* catalogue = api.findChild<Catalogue*>();
+    QVERIFY(catalogue);
+    QCOMPARE(catalogue->totalMissing(), 1);
+    QTest::keyClick(window, Qt::Key_F);
+    QTRY_COMPARE(catalogue->totalWishlisted(), 1);
+    QTest::keyClick(window, Qt::Key_Escape);
+    QTRY_VERIFY(shell->property("page").toString().isEmpty());
+    api.refreshLibrary();
+    QTRY_VERIFY(!api.refreshing());
+    QCOMPARE(catalogue->totalWishlisted(), 1);
+
     QTest::keyClick(window, Qt::Key_E);
     QTRY_COMPARE(shell->property("collectionKey").toString(), QString("games"));
     QTRY_VERIFY(hasCover(shell, cover));
+    QTest::keyClick(window, Qt::Key_F);
+    QTRY_VERIFY(api.library()->byId("second")->favorite());
+    QTest::keyClick(window, Qt::Key_E);
+    QTRY_COMPARE(shell->property("collectionKey").toString(), QString("favourites"));
+    api.refreshLibrary();
+    QTRY_VERIFY(!api.refreshing());
+    QCOMPARE(shell->property("collectionKey").toString(), QString("favourites"));
+    QTest::keyClick(window, Qt::Key_F);
+    QTRY_VERIFY(!api.library()->byId("second")->favorite());
+    QTRY_VERIFY(shell->property("onHome").toBool());
+    QTest::keyClick(window, Qt::Key_Left);
+    QTest::keyClick(window, Qt::Key_Return);
+    QCOMPARE(shell->property("page").toString(), QString("collections"));
+    QTest::keyClick(window, Qt::Key_Escape);
+    QTest::keyClick(window, Qt::Key_E);
     QTest::keyClick(window, Qt::Key_Slash);
     for (auto key : {Qt::Key_C, Qt::Key_O, Qt::Key_M})
         QTest::keyClick(window, key);

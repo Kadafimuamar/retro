@@ -68,6 +68,17 @@ FocusScope {
         grid.currentIndex = 0
     }
 
+    // Refresh temporarily empties the model before restoring saved stars.
+    // Only leave Favourites when the last star really is gone.
+    function checkFavourites() {
+        if (collectionKey !== "favourites" || api.refreshing || sidebar.hasFavourites)
+            return
+        collectionKey = "home"
+        persist()
+        if (grid.activeFocus)
+            focusShelf()
+    }
+
     function focusShelf() {
         if (onHome)
             home.forceActiveFocus()
@@ -239,6 +250,7 @@ FocusScope {
         target: api
         function onLaunchFailed(message, game) { toast.show(message) }
         function onNotice(text) { toast.show(text) }
+        function onRefreshingChanged() { root.checkFavourites() }
         function onLibraryChanged() {
             root.restoreOpenItems()
             sidebar.rebuild()
@@ -395,6 +407,8 @@ FocusScope {
         showEmpty: root.showEmpty
         visible: !root.inDetail && !root.pageOpen
         z: 4
+
+        onHasFavouritesChanged: root.checkFavourites()
 
         onSelected: function(index) {
             root.selectCollection(index)
@@ -805,7 +819,7 @@ FocusScope {
         }
         // Favourite had no shortcut while the dock carried a button for
         // it. It does now, since the button is gone.
-        if (event.key === Qt.Key_F && !event.isAutoRepeat) {
+        if (grid.activeFocus && event.key === Qt.Key_F && !event.isAutoRepeat) {
             event.accepted = true
             var fg = grid.currentGame()
             if (fg) fg.favorite = !fg.favorite

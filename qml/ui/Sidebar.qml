@@ -190,7 +190,7 @@ FocusScope {
                 height: width
                 scale_: root.scale_
                 active: isCurrent
-                dim: !isPinned && row && row.count === 0
+                dim: !isPinned && !!row && row.count === 0
                 abbr: isFav ? "\u2605" : (row ? row.abbr : "?")
                 glyph: isHome ? Qt.resolvedUrl("icons/home.svg")
                      : isAll ? Qt.resolvedUrl("icons/games.svg") : ""
@@ -222,7 +222,7 @@ FocusScope {
                             id: nameText
                             textFormat: Text.PlainText
                             text: isHome ? "Home" : isAll ? "Games"
-                                : isFav ? "Favourites" : row.name
+                                : isFav ? "Favourites" : (row ? row.name : "")
                             font.family: T.font.ui
                             font.pixelSize: T.size.body * root.scale_
                             font.weight: isCurrent ? Font.DemiBold : Font.Normal
@@ -233,7 +233,7 @@ FocusScope {
                         }
                         Rectangle {
                             id: addonBadge
-                            visible: !isPinned && row && row.addon
+                            visible: !isPinned && !!row && row.addon
                             anchors.verticalCenter: parent.verticalCenter
                             width: addonText.implicitWidth + 8 * root.scale_
                             height: 14 * root.scale_
@@ -255,7 +255,7 @@ FocusScope {
                     }
 
                     Text {
-                        visible: !isPinned && row && row.year > 0
+                        visible: !isPinned && !!row && row.year > 0
                         text: !isPinned && row ? String(row.year) : ""
                         font.family: T.font.ui
                         font.features: T.tabular
