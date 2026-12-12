@@ -26,12 +26,12 @@ Browse games from all your ROM folders in one place. Retro opens each game in yo
 
 ## Installation
 
-**v0.1.0 is a public beta for Linux x86-64.** Choose your distribution below.
+**v0.1.0 public beta · Linux x86-64.** These downloads include the revision 2 fixes.
 
 | Platform | Installation method |
 | --- | --- |
-| Arch Linux | [Download for Arch](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-arch-linux-x86_64.tar.gz) |
-| Debian 13 | [Download for Debian 13](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-debian13-x86_64.tar.gz) |
+| Arch Linux | [Download for Arch](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-r2-arch-linux-x86_64.tar.gz) |
+| Debian 13 | [Download for Debian 13](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-r2-debian13-x86_64.tar.gz) |
 | Other Linux distributions | [Build from source](docs/INSTALL.md#build-from-source) (untested) |
 
 Install the [runtime dependencies](docs/INSTALL.md#runtime-dependencies), verify the [checksum](docs/INSTALL.md#verify-and-extract) and extract the archive. Run `./bin/retro` inside the extracted folder.
