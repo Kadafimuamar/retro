@@ -7,7 +7,7 @@
 <p align="center">A controller-friendly game library and emulator launcher for Linux.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/arthur-devv/retro/releases/tag/v0.1.0">Download</a></strong> ·
+  <strong><a href="https://github.com/arthur-devv/retro/releases/tag/v1.0.0">Download</a></strong> ·
   <a href="docs/GUIDE.md">Docs</a> ·
   <a href="https://github.com/arthur-devv/retro/issues/new/choose">Report an issue</a>
 </p>
@@ -19,6 +19,7 @@ Browse games from all your ROM folders in one place. Retro opens each game in yo
 ## Features
 
 - **Browse by console.** Search, filter and favourite games across systems.
+- **Readable titles and automatic covers.** Retro tidies dump-set file names and finds artwork already in your ROM folders.
 - **Track progress.** Find recent titles on Home and track play time and completion.
 - **Complete a series.** Compare your games with a local catalogue and keep a wishlist.
 - **Choose your covers.** Use local images or try optional iiDB search.
@@ -26,12 +27,12 @@ Browse games from all your ROM folders in one place. Retro opens each game in yo
 
 ## Installation
 
-**v0.1.0 public beta · Linux x86-64.** These downloads include the revision 2 fixes.
+**v1.0.0 · Linux x86-64.**
 
 | Platform | Installation method |
 | --- | --- |
-| Arch Linux | [Download for Arch](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-r2-arch-linux-x86_64.tar.gz) |
-| Debian 13 | [Download for Debian 13](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-r2-debian13-x86_64.tar.gz) |
+| Arch Linux | [Download for Arch](https://github.com/arthur-devv/retro/releases/download/v1.0.0/retro-1.0.0-arch-linux-x86_64.tar.gz) |
+| Debian 13 | [Download for Debian 13](https://github.com/arthur-devv/retro/releases/download/v1.0.0/retro-1.0.0-debian13-x86_64.tar.gz) |
 | Other Linux distributions | [Build from source](docs/INSTALL.md#build-from-source) (untested) |
 
 Install the [runtime dependencies](docs/INSTALL.md#runtime-dependencies), verify the [checksum](docs/INSTALL.md#verify-and-extract) and extract the archive. Run `./bin/retro` inside the extracted folder.
@@ -42,11 +43,17 @@ Other CPU architectures, Windows and macOS are untested and have no official bui
 
 Bring your own games, emulators, cores and any required firmware.
 
+To look around first, open the bundled sample. It needs no emulator.
+
+```sh
+./bin/retro --config share/doc/Retro/examples/sample/library.json
+```
+
 1. Copy [the example configuration](examples/library.json) to `~/.config/retro/retro/library.json`.
 2. Set each console’s ROM folder, file extensions and [emulator command](docs/GUIDE.md#library-setup).
-3. Open Retro and select a game. Press **F5** to rescan after adding games.
+3. Run `retro --check` to confirm each folder and emulator, then open Retro. Press **F5** to rescan after adding games.
 
-**iiDB is in beta.** Live authenticated search, previews and downloads are unverified. Local covers work without an account.
+**iiDB cover search is experimental.** Live authenticated search, previews and downloads are unverified. Local covers work without an account.
 
 ## Documentation
 

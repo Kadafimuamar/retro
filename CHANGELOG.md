@@ -1,5 +1,28 @@
 # Release notes
 
+## v1.0.0
+
+Retro’s first stable release for Linux x86-64. Your v0.1.0 progress, favourites, completion marks and chosen covers carry over unchanged.
+
+### New
+
+- **Readable titles.** Scanned games show tidied titles instead of dump-set file names. `Legend of Zelda, The (USA) (Rev 1) [!]` becomes *The Legend of Zelda*, and region, revision and disc tags become the game’s version. Add `"titles": "file"` to a console to keep file names.
+- **Releases you can tell apart.** When one console has two releases with the same title, their tiles and Home cards show the version. Home cards also name the console. Search matches versions.
+- **Automatic covers and screenshots.** Retro finds artwork beside each game and in `covers/`, `media/covers/`, `boxart/` and libretro `Named_Boxarts/` folders, and screenshots in `screenshots/`, `snaps/` and `Named_Snaps/`. Set `"covers"` or `"screenshots"` on a console to use other folders.
+- **`retro --check`.** Reports each console’s folder, game count, covers found and emulator, and flags a missing emulator or core path before you launch anything.
+- **A sample library.** Try Retro with a bundled two-console sample that needs no emulator.
+- **`--launch` by file name.** When a title is shared, launch one release with its file name. The ambiguity message now lists file names.
+
+### Improved
+
+- Home thumbnails show the game’s initials while artwork is missing, matching the game grid.
+- iiDB cover search is now labelled experimental rather than beta. Live use remains unverified.
+- New tests cover title cleaning, artwork discovery, configuration checks and ambiguous launches through the installed executable.
+
+### Upgrading
+
+Back up your configuration directory, then extract the new archive to a separate folder. Run `./bin/retro --check` to confirm your setup.
+
 ## v0.1.0 public beta · revision 2
 
 - Fixed the favourite shortcut changing a hidden game on Home. Removing the last favourite now returns input to Home, and refreshing the library preserves the Favourites view.

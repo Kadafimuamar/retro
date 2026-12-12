@@ -1,8 +1,6 @@
 # Installing Retro
 
-[Download the v0.1.0 public beta](https://github.com/arthur-devv/retro/releases/tag/v0.1.0) for **Arch Linux** or **Debian 13** on x86-64. Each build uses its distribution’s shared libraries. Use the matching archive even if another distribution has the same CPU architecture.
-
-Use the files marked `r2` with `SHA256SUMS-r2`. The [revision 2 source](https://github.com/arthur-devv/retro/commit/ef7da77fb9cdee74c49d75c25a0f302ca6d78abf) includes the new logo and navigation fixes. GitHub’s automatic source archives point to the original tag. Both revisions report version 0.1.0, so include your archive filename when reporting a problem.
+[Download Retro v1.0.0](https://github.com/arthur-devv/retro/releases/tag/v1.0.0) for **Arch Linux** or **Debian 13** on x86-64. Each build uses its distribution’s shared libraries. Use the matching archive even if another distribution has the same CPU architecture. Include your archive filename when reporting a problem.
 
 ## Runtime dependencies
 
@@ -28,10 +26,10 @@ sudo apt install fonts-dejavu-core libqt6concurrent6 qt6-qpa-plugins qml6-module
 
 ## Verify and extract
 
-Download [SHA256SUMS-r2](https://github.com/arthur-devv/retro/releases/download/v0.1.0/SHA256SUMS-r2) alongside your archive. In that directory, run the following command.
+Download [SHA256SUMS](https://github.com/arthur-devv/retro/releases/download/v1.0.0/SHA256SUMS) alongside your archive. In that directory, run the following command.
 
 ```sh
-sha256sum --ignore-missing -c SHA256SUMS-r2
+sha256sum --ignore-missing -c SHA256SUMS
 ```
 
 Continue only if your archive reports **OK**. Extract it into a fresh directory. Both packages use the same folder name.
@@ -39,19 +37,20 @@ Continue only if your archive reports **OK**. Extract it into a fresh directory.
 **Arch Linux**
 
 ```sh
-tar -xzf retro-0.1.0-r2-arch-linux-x86_64.tar.gz
+tar -xzf retro-1.0.0-arch-linux-x86_64.tar.gz
 ```
 
 **Debian 13**
 
 ```sh
-tar -xzf retro-0.1.0-r2-debian13-x86_64.tar.gz
+tar -xzf retro-1.0.0-debian13-x86_64.tar.gz
 ```
 
 [Configure your library](GUIDE.md#library-setup) before playing. To start Retro, run the following commands.
 
 ```sh
-cd retro-0.1.0-Linux-x86_64
+cd retro-1.0.0-Linux-x86_64
+./bin/retro --check
 ./bin/retro
 ```
 
@@ -68,7 +67,7 @@ Install the runtime dependencies above and the build tools for your distribution
 
 Use GCC or Clang with C++17, CMake 3.21+, Ninja and pkg-config. Tests require Python 3.9+ and Qt Test. Other Linux distributions are untested.
 
-From a checkout or the extracted [source archive](https://github.com/arthur-devv/retro/releases/download/v0.1.0/retro-0.1.0-r2-source.tar.gz), run the following commands.
+From a checkout or the extracted [source archive](https://github.com/arthur-devv/retro/releases/download/v1.0.0/retro-1.0.0-source.tar.gz), run the following commands.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
@@ -87,6 +86,7 @@ Retro links dynamically to Qt 6 under the [GNU LGPL v3](licenses/LGPL-3.0-only.t
 Back up [your configuration](GUIDE.md#backups) before upgrading.
 
 - **Archive.** Extract a new copy to a separate directory and check `./bin/retro --version`. Remove the old directory when you no longer need it.
+- **From v0.1.0.** Your progress, favourites and covers carry over. Scanned games now show tidied titles and may pick up covers from your ROM folders. Add `"titles": "file"` to a console to keep file names.
 - **Source.** Rebuild and reinstall using the same prefix. To uninstall from the default per-user prefix above, remove only the following files and directory.
 
 ```text

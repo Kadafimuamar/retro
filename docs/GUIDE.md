@@ -17,9 +17,29 @@ For a source checkout, copy [examples/library.json](../examples/library.json) in
 1. Set `directory` to your ROM folder. Relative paths start at the configuration file’s directory.
 2. Set `extensions` to the file types your emulator accepts. For multi-file games, list only the entry file type. Your emulator handles archives.
 3. Set `emulator.program` to an executable on `PATH` or an absolute path. Put each option in a separate `arguments` string. Retro replaces `{file.path}` with the selected game’s full path. If you use the RetroArch example, replace the sample core path too. Omit `emulator` to browse without launching games.
-4. Start `./bin/retro` from the archive or `retro` after a source installation. Select **Refresh library** or press **F5** after adding games or editing the configuration.
+4. Run `retro --check`. It lists each console’s folder, game count and covers found, and reports an emulator or core path that does not exist.
+5. Start `./bin/retro` from the archive or `retro` after a source installation. Select **Refresh library** or press **F5** after adding games or editing the configuration.
 
-Retro scans subdirectories, skips symlinks and uses file names as titles. Each matching file becomes a game. Keep the system ID and relative ROM path stable when moving a library to preserve progress.
+Retro scans subdirectories and skips symlinks. Each matching file becomes a game. Keep the system ID and relative ROM path stable when moving a library to preserve progress.
+
+To try Retro before configuring anything, open the bundled two-console sample with `retro --config share/doc/Retro/examples/sample/library.json`. It contains placeholder files and needs no emulator.
+
+### Titles and versions
+
+Retro turns dump-set file names into titles. `Legend of Zelda, The (USA) (Rev 1) [!].nes` appears as *The Legend of Zelda*, with **USA · Rev 1** as its version on the game page. When one console has two releases with the same title, their tiles show the version. Search matches titles and versions.
+
+To show file names unchanged for a console, add `"titles": "file"` to its entry. Game IDs come from the file path, so changing this setting keeps your progress.
+
+### Artwork in your ROM folders
+
+Retro looks for a cover for each game in these places, in order:
+
+1. An image beside the game with the same name, such as `Metroid (Europe).png`.
+2. Inside the console’s ROM folder: `covers/`, `media/covers/`, `media/box2dfront/`, `boxart/` or `Named_Boxarts/`.
+
+Screenshots come from `screenshots/`, `media/screenshots/`, `snaps/` or `Named_Snaps/`. An image matches the full file name, the tidied title, or the libretro thumbnail name, where the characters `` &*/:`<>?\|" `` become underscores. PNG, JPEG and WebP are supported.
+
+To use folders elsewhere, set `"covers"` or `"screenshots"` on the console to a path or a list of paths. Relative paths start at the configuration file’s directory. A configured folder replaces the default locations. A cover you choose in Retro always takes precedence.
 
 ![Retro Home showing Super Mario 64 in progress, recent games and completion across nine consoles.](images/home.png)
 
@@ -50,7 +70,8 @@ Use `./bin/retro` in place of `retro` when running from the extracted archive.
 | `retro --fullscreen` | Open fullscreen |
 | `retro --window-size 1280x720` | Set the initial window size |
 | `retro --pad-test` | Show available input names and mappings |
-| `retro --launch "Game title"` | Run a uniquely named game and report the exit status |
+| `retro --check` | Check each console’s folder, emulator and artwork, then quit |
+| `retro --launch "Game title"` | Run a game by title, file name or ID and report the exit status |
 
 ## Existing Pegasus libraries
 
@@ -78,9 +99,9 @@ Open game details and select a PNG, JPEG or WebP image you have permission to us
 
 *Tobu Tobu Girl Deluxe* graphics by Lukas Erritsø Hansen for Tangram Games, scaled for display under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [artwork sources and credits](ASSET-OWNERSHIP.md#artwork). Screenshots use sample data. Third-party artwork remains the property of its owners and is excluded from Retro’s MIT licence. No affiliation or endorsement is implied.
 
-### iiDB beta
+### iiDB cover search (experimental)
 
-**Live authenticated search, previews and downloads are unverified in v0.1.0.** Tests use simulated replies. Local covers require no account.
+**Live authenticated search, previews and downloads are unverified.** Tests use simulated replies. Local covers require no account.
 
 Open the iiDB tab in the cover picker, enter your individual API key and click **Search**. Choose a matching title and select an image. iiDB receives your query and requests for the title and images. Retro keeps the key in memory only until you quit. [iiDB developer guide](https://iisu.network/wiki/iidb-developers/getting-started)
 
@@ -98,8 +119,10 @@ Back up `${XDG_CONFIG_HOME:-$HOME/.config}/retro/retro/` for progress, preferenc
 | --- | --- |
 | Covers are black after a source update | Check the desktop entry’s executable with `--version`. Rebuild and reinstall the same checkout so Retro uses its matching embedded interface. Restart the app. Keep the existing artwork and configuration folders. |
 | An imported game is blocked | Check its details. Use the explicit trusted export command above only for a reviewed file. For missing emulators, cores or firmware, fix the external setup and regenerate the export before refreshing. |
-| The shelf is empty | Check the configuration path in Home, the folder permissions and the allowed extensions. Use **Refresh library** after correcting them. |
-| A game fails to launch | Run the emulator with the same arguments in a terminal. Check the executable path, core path, file permissions and emulator-specific BIOS setup. |
+| The shelf is empty | Run `retro --check`. Check the configuration path in Home, the folder permissions and the allowed extensions. Use **Refresh library** after correcting them. |
+| A game fails to launch | Run `retro --check`, then run the emulator with the same arguments in a terminal. Check the executable path, core path, file permissions and emulator-specific BIOS setup. |
+| Covers are not found | Compare the image name with the game’s file name. `retro --check` shows how many covers each console found. Refresh after adding images. |
+| `--launch` reports several games | Two releases share the title. Use the file name, such as `retro --launch "Tetris (USA)"`, or one of the listed IDs. |
 | Retro reports a missing Qt module | Install the matching Qt Quick, Qt 5 Compatibility and FolderListModel packages. Use a consistent Qt installation across those modules. |
 | The window opens with a rendering error | Try `QT_QUICK_BACKEND=software retro` and check whether your Qt platform plugin matches the desktop session. |
 | A pad is present but inactive | Check `retro --pad-test`, then focus the Retro window. The first SDL-mapped controller controls Retro. |

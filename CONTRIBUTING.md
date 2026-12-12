@@ -30,7 +30,7 @@ XDG_CONFIG_HOME="$sample/config" XDG_DATA_HOME="$sample/data" XDG_CACHE_HOME="$s
 
 | Area | Starting point | Test |
 | --- | --- | --- |
-| Scanning, imports and launch arguments | `src/Scanner.cpp`, `src/Library.cpp`, `src/Launcher.cpp` | `library_tests` |
+| Scanning, titles, artwork discovery, imports and launch arguments | `src/Scanner.cpp`, `src/Titles.cpp`, `src/Library.cpp`, `src/Launcher.cpp`, `src/Check.cpp` | `library_tests` |
 | Progress, collections and artwork | `src/Api.cpp`, `src/Catalogue.cpp`, `src/Covers.cpp`, `src/IiDB.cpp` | `metadata_tests` |
 | Navigation and controller input | `qml/Shell.qml`, `qml/ui/`, `src/Gamepad.cpp` | `ui_tests`, `gamepad_tests` |
 | Installed files and startup | `CMakeLists.txt`, `tests/installed_smoke.py` | `installed_smoke` |
