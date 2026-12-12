@@ -12,4 +12,4 @@ The local tools **pegasus-library** and **pegasus-launchbox** were developed alo
 - The **Home and Games** glyphs in `qml/ui/icons/` are custom SVG drawings. The release contains no iiDB sidebar SVGs or Asset Tool drawables.
 - Both README screenshots show fictional games with artwork created for the documentation. No games, BIOS images, save data, third-party game covers or catalogue data are bundled. The JSON examples are synthetic.
 
-Development included AI-assisted coding and design. These credits describe provenance. They do not grant a licence. See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency and data-source terms.
+Development included AI-assisted coding and design. The [MIT licence](../LICENSE) covers Retro’s original contributions. See [third-party notices](THIRD-PARTY-NOTICES.md) for dependency and data-source terms.

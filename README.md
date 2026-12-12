@@ -121,4 +121,4 @@ If A and B feel reversed, use `--pad-test` to identify the SDL names. Edit `pad.
 
 The C++ backend in `src/` reads library sources, owns models and settings, and launches emulators. The QML interface in `qml/` renders and navigates those models. See [CONTRIBUTING](CONTRIBUTING.md), [SECURITY](SECURITY.md) and the [changelog](CHANGELOG.md).
 
-The v0.1.0 packages are for private review pending confirmation of licensing rights. No open-source licence has been granted yet. See [asset provenance](docs/ASSET-OWNERSHIP.md) and [third-party notices](docs/THIRD-PARTY-NOTICES.md).
+Retro’s original code, documentation and artwork are available under the [MIT licence](LICENSE). Dependencies and external artwork retain their own terms. See [asset provenance](docs/ASSET-OWNERSHIP.md) and [third-party notices](docs/THIRD-PARTY-NOTICES.md).

@@ -2,7 +2,7 @@
 
 ## v0.1.0
 
-Retro’s first release targets Linux x86-64. It includes the desktop launcher and its interface. Bring your own games, emulators, cores and any required firmware.
+Retro’s first release targets Linux x86-64. The project’s original work is available under the [MIT licence](LICENSE). It includes the desktop launcher and its interface. Bring your own games, emulators, cores and any required firmware.
 
 ### Library and play
 
