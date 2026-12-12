@@ -14,14 +14,28 @@ concurrency:
 
 jobs:
   linux:
-    name: Debian 13 · Linux x86_64
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian13
+            image: debian:trixie-slim
+          - distro: arch-linux
+            image: archlinux:base
+    name: ${{ matrix.distro }} · Linux x86_64
     runs-on: ubuntu-24.04
-    container: debian:trixie-slim
+    container: ${{ matrix.image }}
     timeout-minutes: 15
     env:
       LANG: C.UTF-8
     steps:
-      - name: Install runner dependencies
+      - name: Install Arch build dependencies
+        if: matrix.distro == 'arch-linux'
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git cmake ninja python desktop-file-utils \
+            qt6-base qt6-declarative qt6-5compat qt6-svg qt6-imageformats sdl2-compat ttf-dejavu
+      - name: Install Debian build dependencies
+        if: matrix.distro == 'debian13'
         run: |
           apt-get update
           apt-get install --no-install-recommends -y ca-certificates git cmake ninja-build \
@@ -61,8 +75,57 @@ jobs:
           (cd dist && sha256sum retro-*.tar.gz > SHA256SUMS)
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: retro-linux-x86_64-debian13
+          name: retro-linux-x86_64-${{ matrix.distro }}
           path: |
             dist/retro-*.tar.gz
             dist/SHA256SUMS
           if-no-files-found: error
+
+  runtime:
+    needs: linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian13
+            image: debian:trixie-slim
+          - distro: arch-linux
+            image: archlinux:base
+    name: Clean install · ${{ matrix.distro }}
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install Arch runtime
+        if: matrix.distro == 'arch-linux'
+        run: |
+          pacman -Syu --noconfirm --needed qt6-base qt6-declarative qt6-5compat qt6-svg \
+            qt6-wayland qt6-imageformats sdl2-compat ttf-dejavu
+      - name: Install Debian runtime
+        if: matrix.distro == 'debian13'
+        run: |
+          apt-get update
+          apt-get install --no-install-recommends -y ca-certificates fonts-dejavu-core \
+            libqt6concurrent6 qt6-qpa-plugins qml6-module-qtqml qml6-module-qtqml-models \
+            qml6-module-qtquick qml6-module-qtquick-window qml6-module-qtqml-workerscript \
+            qml6-module-qt-labs-folderlistmodel qml6-module-qt5compat-graphicaleffects \
+            qt6-svg-plugins qt6-wayland qt6-image-formats-plugins libsdl2-2.0-0
+      - uses: actions/download-artifact@018cc2cf5baa6db3ef3c5f8a56943fffe632ef53 # v6
+        with:
+          name: retro-linux-x86_64-${{ matrix.distro }}
+      - name: Verify archive and launch from an empty profile
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QT_QUICK_BACKEND: software
+        run: |
+          sha256sum -c SHA256SUMS
+          tar -xzf retro-*.tar.gz
+          cd retro-*/bin
+          export HOME="$(mktemp -d)"
+          ./retro --version
+          ./retro --shot "$HOME/first-run.png"
+          test -s "$HOME/first-run.png"
+          mkdir -p "$HOME/games"
+          touch "$HOME/games/Sample.demo"
+          printf '%s\n' '{"systems":[{"id":"demo","name":"Demo","directory":"games","extensions":["demo"],"emulator":{"program":"/usr/bin/test","arguments":["-f","{file.path}"]}}]}' > "$HOME/library.json"
+          ./retro --config "$HOME/library.json" --launch Sample

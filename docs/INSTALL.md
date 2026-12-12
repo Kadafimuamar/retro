@@ -9,15 +9,15 @@ Retro needs Wayland or X11, Qt 6.6+ and SDL 2.24+. Controller input requires an 
 **Arch Linux**
 
 ```sh
-sudo pacman -S --needed qt6-base qt6-declarative qt6-5compat qt6-svg \
-  qt6-wayland qt6-imageformats sdl2-compat
+sudo pacman -Syu --needed qt6-base qt6-declarative qt6-5compat qt6-svg \
+  qt6-wayland qt6-imageformats sdl2-compat ttf-dejavu
 ```
 
 **Debian 13**
 
 ```sh
 sudo apt update
-sudo apt install libqt6concurrent6 qt6-qpa-plugins qml6-module-qtqml qml6-module-qtqml-models \
+sudo apt install fonts-dejavu-core libqt6concurrent6 qt6-qpa-plugins qml6-module-qtqml qml6-module-qtqml-models \
   qml6-module-qtquick qml6-module-qtquick-window \
   qml6-module-qtqml-workerscript qml6-module-qt-labs-folderlistmodel \
   qml6-module-qt5compat-graphicaleffects qt6-svg-plugins qt6-wayland \

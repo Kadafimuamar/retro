@@ -70,7 +70,7 @@ def check(args, root):
     assert icon.read_bytes() == (source / "desktop/retro.svg").read_bytes()
     assert "\nIcon=retro\n" in desktop.read_text()
     documentation = prefix / args.docs
-    required = ["README.md", "docs/THIRD-PARTY-NOTICES.md", "docs/ASSET-OWNERSHIP.md",
+    required = ["README.md", "docs/GUIDE.md", "docs/INSTALL.md", "ROADMAP.md", "docs/THIRD-PARTY-NOTICES.md", "docs/ASSET-OWNERSHIP.md",
                 "docs/licenses/GPL-3.0-only.txt", "docs/licenses/LGPL-3.0-only.txt",
                 "desktop/retro.svg", "docs/images/home.png", "docs/images/library.png",
                 "docs/images/collections.png", "docs/images/missing.png", "docs/images/details.png"]
@@ -94,6 +94,12 @@ def check(args, root):
         "import json, pathlib, sys\n"
         "pathlib.Path(sys.argv[1]).write_text(json.dumps(sys.argv[2:]))\n"
     )
+
+    # An unreadable configuration must report the problem without launching.
+    broken = work / "invalid.json"
+    broken.write_text("{")
+    result = run_retro("--config", str(broken), "--launch", title, expected=1)
+    assert str(broken) in result.stderr and not output.exists()
 
     # Auto-discovered imports never gain launch permission implicitly.
     legacy = root / "data/pegasus-launcher/library.json"

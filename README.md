@@ -57,6 +57,8 @@ Bring your own games, emulators, cores and any required firmware.
 
 ## Contributing
 
+Explore the [roadmap](ROADMAP.md), [starter issues](https://github.com/arthur-devv/retro/labels/good%20first%20issue) and [Discussions](https://github.com/arthur-devv/retro/discussions).
+
 Read the [contribution guide](CONTRIBUTING.md) before submitting a pull request. [Report security vulnerabilities privately](SECURITY.md).
 
 ## Licence, artwork and branding

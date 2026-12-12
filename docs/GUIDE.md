@@ -31,6 +31,7 @@ Retro scans subdirectories, skips symlinks and uses file names as titles. Each m
 | Open the selection, then play | Enter | A |
 | Go back | Esc | B |
 | Toggle favourite on the game grid | F | X |
+| Toggle wishlist on Missing Games | F | X |
 | Open filters | T | Y |
 | Previous or next console | Q / E | Left / right shoulder |
 | Page up or down | Page Up / Page Down | Left / right trigger |
@@ -82,6 +83,10 @@ Open game details and select a PNG, JPEG or WebP image you have permission to us
 **Live authenticated search, previews and downloads are unverified in v0.1.0.** Tests use simulated replies. Local covers require no account.
 
 Open the iiDB tab in the cover picker, enter your individual API key and click **Search**. Choose a matching title and select an image. iiDB receives your query and requests for the title and images. Retro keeps the key in memory only until you quit. [iiDB developer guide](https://iisu.network/wiki/iidb-developers/getting-started)
+
+## Play history
+
+Retro records a session after the emulator exits successfully and has run for at least five seconds. Failed or shorter launches do not add play time. Completion is set manually on the game page.
 
 ## Backups
 
