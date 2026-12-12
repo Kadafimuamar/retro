@@ -5,7 +5,9 @@
 <p align="center"><strong>A shelf for your games.</strong><br>
 Browse your ROM collection by console, pick up an unfinished game, or see which releases are missing from a favourite series.</p>
 
-![Retro’s Home screen showing play history and recently added titles from a fictional library with original cover art.](docs/images/home.png)
+![Retro Home showing Super Mario 64 in progress, recent games and completion across nine consoles.](docs/images/home.png)
+
+Screenshots demonstrate Retro with a sample library. Game titles, trademarks and artwork belong to their respective owners. Retro is independent and is neither affiliated with nor endorsed by the featured publishers. No games or standalone game artwork are bundled with the application. Third-party artwork is excluded from Retro’s MIT licence. [Artwork credits and sources](docs/ASSET-OWNERSHIP.md#artwork)
 
 ## On the shelf
 
@@ -99,7 +101,24 @@ Legacy launches are disabled by default. Enable them for an export you created a
 
 Press `/` to search. In the game grid, click to open details or right-click to play. On the Home game cards, click to resume or right-click for details. Click the time-to-beat estimate on a game page to enter a value such as `8h 30m`, `90m` or `2.5h`.
 
-![Retro’s Games page with console navigation, favourite stars and completion markers on fictional covers.](docs/images/library.png)
+![Retro’s Games page with 40 games, console navigation, favourites and completion markers.](docs/images/library.png)
+
+<details>
+<summary>View Collections, Missing Games and game details</summary>
+
+Check your progress in each series on the **Collections** page.
+
+![Collections showing progress across 16 series, including Castlevania, Kirby and The Legend of Zelda.](docs/images/collections.png)
+
+Find releases missing from your library on the **Missing Games** page. A gold star marks a wishlist entry.
+
+![Missing Games sorted by release year, with filters for console, series and decade.](docs/images/missing.png)
+
+Open **Game details** to see the description, play history and time-to-beat estimate.
+
+![Tobu Tobu Girl Deluxe on Game Boy Color with play time, completion controls and four gameplay images.](docs/images/details.png)
+
+</details>
 
 If A and B feel reversed, use `--pad-test` to identify the SDL names. Edit `pad.json` in the configuration directory and restart Retro. For example, set `"a": "escape"` and `"b": "return"` to swap them. Use an empty string to unbind a button.
 

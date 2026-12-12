@@ -70,7 +70,8 @@ def check(args, root):
     documentation = prefix / args.docs
     required = ["README.md", "docs/THIRD-PARTY-NOTICES.md", "docs/ASSET-OWNERSHIP.md",
                 "docs/licenses/GPL-3.0-only.txt", "docs/licenses/LGPL-3.0-only.txt",
-                "desktop/retro.svg", "docs/images/home.png", "docs/images/library.png"]
+                "desktop/retro.svg", "docs/images/home.png", "docs/images/library.png",
+                "docs/images/collections.png", "docs/images/missing.png", "docs/images/details.png"]
     if (source / "LICENSE").exists():
         required.append("LICENSE")
     for name in required:

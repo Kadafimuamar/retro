@@ -55,6 +55,7 @@ install(FILES docs/ASSET-OWNERSHIP.md docs/THIRD-PARTY-NOTICES.md
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs")
 install(DIRECTORY docs/licenses/ DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs/licenses")
 install(FILES docs/images/home.png docs/images/library.png
+    docs/images/collections.png docs/images/missing.png docs/images/details.png
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs/images")
 install(FILES examples/library.json examples/catalogue.json
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/examples")
