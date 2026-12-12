@@ -51,7 +51,7 @@ endif()
 install(FILES README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md
     DESTINATION "${CMAKE_INSTALL_DOCDIR}")
 install(FILES desktop/retro.svg DESTINATION "${CMAKE_INSTALL_DOCDIR}/desktop")
-install(FILES docs/ASSET-OWNERSHIP.md docs/THIRD-PARTY-NOTICES.md
+install(FILES docs/INSTALL.md docs/GUIDE.md docs/ASSET-OWNERSHIP.md docs/THIRD-PARTY-NOTICES.md
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs")
 install(DIRECTORY docs/licenses/ DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs/licenses")
 install(FILES docs/images/home.png docs/images/library.png

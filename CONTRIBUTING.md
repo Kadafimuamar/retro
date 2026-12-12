@@ -1,6 +1,6 @@
 # Contributing to Retro
 
-Build from the checkout using the [README instructions](README.md#build-and-install). Run the automated suite before opening a pull request.
+Build from the checkout using the [source build instructions](docs/INSTALL.md#build-from-source). Run the automated suite before opening a pull request.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug

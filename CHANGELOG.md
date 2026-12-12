@@ -13,7 +13,7 @@ Retro’s first release targets Linux x86-64. The project’s original work is a
 
 ### Installation and migration
 
-Use the [build and installation guide](README.md#build-and-install) or unpack the matching Arch Linux or Debian 13 archive. Check the package with `sha256sum -c SHA256SUMS` in its own directory. The executable embeds the matching QML interface and uses shared system libraries.
+Use the [build and installation guide](docs/INSTALL.md) or unpack the matching Arch Linux or Debian 13 archive. Check the package with `sha256sum --ignore-missing -c SHA256SUMS` in its own directory. The executable embeds the matching QML interface and uses shared system libraries.
 
 Back up your Retro configuration before upgrading. Existing Pegasus exports open in browsing mode. Use `--library` with `--trust-legacy-launch` only for a reviewed export. Preserve the original IDs to keep progress. Native folder scanning uses separate IDs.
 
