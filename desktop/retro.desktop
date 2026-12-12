@@ -1,0 +1,19 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Retro
+GenericName=Game Library
+Comment=A shelf for your games
+Exec=retro
+TryExec=retro
+Icon=retro
+Terminal=false
+Categories=Game;
+Keywords=emulator;game;videogame;rom;library;launcher;
+StartupNotify=true
+StartupWMClass=retro
+Actions=Fullscreen;
+
+[Desktop Action Fullscreen]
+Name=Open fullscreen
+Exec=retro --fullscreen

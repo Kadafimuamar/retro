@@ -1,0 +1,25 @@
+name: Bug report
+description: Report a reproducible problem with Retro
+title: "[Bug] "
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Retro version
+      description: Paste the output of retro --version.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Include your Linux distribution, display session and controller model if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Steps, expected result and actual result
+      description: Use synthetic data and remove credentials and personal paths from logs.
+    validations:
+      required: true

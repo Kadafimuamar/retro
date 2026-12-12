@@ -1,0 +1,17 @@
+{
+  "systems": [
+    {
+      "id": "nes",
+      "name": "Nintendo Entertainment System",
+      "abbr": "NES",
+      "brand": "nintendo",
+      "year": 1985,
+      "directory": "/path/to/your/nes-roms",
+      "extensions": ["nes"],
+      "emulator": {
+        "program": "retroarch",
+        "arguments": ["-L", "/path/to/your/nes-core.so", "{file.path}"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+name: Feature request
+description: Propose an improvement to Retro
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Explain where in Retro you run into the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What change would help?
