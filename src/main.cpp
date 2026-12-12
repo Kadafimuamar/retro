@@ -3,6 +3,7 @@
 #include "Library.h"
 
 #include <QGuiApplication>
+#include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
@@ -83,6 +84,7 @@ int main(int argc, char* argv[])
     // window to retro.desktop — without it the taskbar and the window
     // rules get the executable path and no icon.
     app.setDesktopFileName(QStringLiteral("retro"));
+    app.setWindowIcon(QIcon(QStringLiteral(":/retro/desktop/retro.svg")));
 
     QCommandLineParser parser;
     parser.setApplicationDescription(

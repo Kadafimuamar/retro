@@ -1,4 +1,4 @@
-<p align="center"><img src="desktop/retro.svg" width="80" height="80" alt=""></p>
+<p align="center"><img src="desktop/retro.svg" width="80" height="80" alt="Retro logo"></p>
 
 <h1 align="center">Retro</h1>
 

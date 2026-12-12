@@ -65,8 +65,10 @@ def check(args, root):
 
     desktop = prefix / args.data / "applications/retro.desktop"
     assert "\nExec=retro\n" in desktop.read_text()
-    assert (prefix / args.data / "icons/hicolor/scalable/apps/retro.svg").is_file()
     source = Path(__file__).resolve().parents[1]
+    icon = prefix / args.data / "icons/hicolor/scalable/apps/retro.svg"
+    assert icon.read_bytes() == (source / "desktop/retro.svg").read_bytes()
+    assert "\nIcon=retro\n" in desktop.read_text()
     documentation = prefix / args.docs
     required = ["README.md", "docs/THIRD-PARTY-NOTICES.md", "docs/ASSET-OWNERSHIP.md",
                 "docs/licenses/GPL-3.0-only.txt", "docs/licenses/LGPL-3.0-only.txt",

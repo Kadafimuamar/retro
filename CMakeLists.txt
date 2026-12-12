@@ -40,7 +40,7 @@ target_compile_definitions(retro PRIVATE RETRO_VERSION="${PROJECT_VERSION}")
 # Embed the interface so the installed executable can run outside the checkout.
 file(GLOB_RECURSE retro_interface CONFIGURE_DEPENDS
     RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" qml/*.qml qml/*.js qml/*.svg)
-qt_add_resources(retro retro_interface PREFIX "/retro" FILES ${retro_interface})
+qt_add_resources(retro retro_interface PREFIX "/retro" FILES ${retro_interface} desktop/retro.svg)
 
 install(TARGETS retro RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")
 install(FILES desktop/retro.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")

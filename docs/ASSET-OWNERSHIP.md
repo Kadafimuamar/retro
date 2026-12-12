@@ -8,7 +8,7 @@ The local tools **pegasus-library** and **pegasus-launchbox** were developed alo
 
 ## Artwork
 
-- The **cartridge** in `desktop/retro.svg` was drawn directly in SVG for the Retro launcher. The design uses the interface’s charcoal tile, blue accent and a stepped cartridge silhouette.
+- The **Retro logo** in [`desktop/retro.svg`](../desktop/retro.svg) is an original blue R with a play symbol cut out of the letter and a stepped leg. The application, desktop launcher and README share this SVG.
 - The **Home and Games** glyphs in `qml/ui/icons/` are custom SVG drawings. The release contains no iiDB sidebar SVGs or Asset Tool drawables.
 
 ### README screenshots
