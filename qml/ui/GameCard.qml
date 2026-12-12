@@ -193,6 +193,38 @@ Item {
         Behavior on opacity { NumberAnimation { duration: T.anim.fast } }
     }
 
+    // ── version marker ───────────────────────────────────────────────
+    // Only when another game on this console has the same title: two
+    // releases of one game would otherwise be two identical tiles.
+    Rectangle {
+        visible: root.game ? (root.game.ambiguous === true && root.game.version !== "") : false
+        anchors.bottom: parent.bottom
+        anchors.left: parent.left
+        anchors.margins: 7 * root.scale_
+        width: Math.min(versionText.implicitWidth + 12 * root.scale_,
+                        parent.width - (root.completed ? 44 : 14) * root.scale_)
+        height: 20 * root.scale_
+        radius: height / 2
+        color: T.color.glass
+        border.width: 1
+        border.color: T.color.stroke
+        Text {
+            id: versionText
+            anchors.fill: parent
+            anchors.leftMargin: 6 * root.scale_
+            anchors.rightMargin: 6 * root.scale_
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
+            textFormat: Text.PlainText
+            text: root.game ? root.game.version : ""
+            font.family: T.font.ui
+            font.pixelSize: T.size.micro * root.scale_
+            font.weight: Font.DemiBold
+            color: T.color.text
+            elide: Text.ElideRight
+        }
+    }
+
     // ── favourite marker ─────────────────────────────────────────────
     Rectangle {
         visible: root.game && root.game.favorite

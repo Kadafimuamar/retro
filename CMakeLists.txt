@@ -16,6 +16,7 @@ pkg_check_modules(SDL2 REQUIRED IMPORTED_TARGET sdl2>=2.24)
 add_library(retro_core STATIC
     src/Api.cpp
     src/Catalogue.cpp
+    src/Check.cpp
     src/Collection.cpp
     src/Covers.cpp
     src/Game.cpp
@@ -27,6 +28,7 @@ add_library(retro_core STATIC
     src/Library.cpp
     src/Memory.cpp
     src/Scanner.cpp
+    src/Titles.cpp
 )
 target_include_directories(retro_core PUBLIC src)
 target_link_libraries(retro_core PUBLIC
@@ -59,6 +61,8 @@ install(FILES docs/images/home.png docs/images/library.png
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/docs/images")
 install(FILES examples/library.json examples/catalogue.json
     DESTINATION "${CMAKE_INSTALL_DOCDIR}/examples")
+# A two-console shelf that needs no emulator, for a first look.
+install(DIRECTORY examples/sample DESTINATION "${CMAKE_INSTALL_DOCDIR}/examples")
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

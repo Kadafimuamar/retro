@@ -437,10 +437,16 @@ void Catalogue::matchAgainst(Library* library)
     for (Game* g : library->games()->games()) {
         if (!g->collection())
             continue;
-        const QString key = comparable(g->title());
-        const QPair<QString, QString> identity{g->collection()->shortName(), key};
-        if (!key.isEmpty() && !byKey.contains(identity))
-            byKey.insert(identity, g);
+        // The shown title, and the file name it may have been tidied
+        // from: "Legend of Zelda, The (USA)" and "The Legend of Zelda"
+        // both reach an entry written either way.
+        const QString keys[] = { comparable(g->title()),
+                                 comparable(QFileInfo(g->file()).completeBaseName()) };
+        for (const QString& key : keys) {
+            const QPair<QString, QString> identity{g->collection()->shortName(), key};
+            if (!key.isEmpty() && !byKey.contains(identity))
+                byKey.insert(identity, g);
+        }
     }
 
     {

@@ -123,6 +123,7 @@ jobs:
           cd retro-*/bin
           export HOME="$(mktemp -d)"
           ./retro --version
+          ./retro --config ../share/doc/Retro/examples/sample/library.json --check
           ./retro --shot "$HOME/first-run.png"
           test -s "$HOME/first-run.png"
           mkdir -p "$HOME/games"

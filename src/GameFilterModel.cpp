@@ -170,7 +170,8 @@ bool GameFilterModel::filterAcceptsRow(int row, const QModelIndex&) const
         return false;
     if (m_playableOnly && !g->playable())
         return false;
-    if (!m_search.isEmpty() && !g->title().contains(m_search, Qt::CaseInsensitive))
+    if (!m_search.isEmpty() && !g->title().contains(m_search, Qt::CaseInsensitive)
+        && !g->version().contains(m_search, Qt::CaseInsensitive))
         return false;
 
     // Facets AND together; each ORs within itself.

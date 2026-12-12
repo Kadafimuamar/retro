@@ -10,6 +10,7 @@
 #include "StateFile.h"
 
 #include <QBuffer>
+#include <QDir>
 #include <QFile>
 #include <QImage>
 #include <QJsonArray>
@@ -27,6 +28,7 @@ class MetadataTests : public QObject {
 private slots:
     void coversProtectImportedFiles();
     void catalogueMatchesConsoleAndKeepsCorrections();
+    void catalogueMatchesTidiedAndFileTitles();
     void progressSurvivesMultipleWindowsAndReloads();
     void dynamicGameFiltersFollowProgress();
     void iiDbConsentAndRequestBoundaries();
@@ -229,6 +231,31 @@ void MetadataTests::catalogueMatchesConsoleAndKeepsCorrections()
     QCOMPARE(saveFailed.count(), 1);
     QCOMPARE(readFile(state), malformed);
     QVERIFY(first.entry(QStringLiteral("red"))->ownedByHand());
+}
+
+void MetadataTests::catalogueMatchesTidiedAndFileTitles()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QVERIFY(QDir(temp.path()).mkpath(QStringLiteral("roms")));
+    QVERIFY(writeFile(temp.filePath(QStringLiteral("roms/Lantern Keeper, The (Europe).nes")), "x"));
+    QVERIFY(writeFile(temp.filePath(QStringLiteral("roms/Kite, The (USA).nes")), "x"));
+    const QString config = temp.filePath(QStringLiteral("library.json"));
+    QVERIFY(writeFile(config, R"({"systems":[{"id":"nes","name":"NES","directory":"roms","extensions":["nes"]}]})"));
+    // One entry written as the box reads, one as a dump set names it.
+    const QString path = temp.filePath(QStringLiteral("catalogue.json"));
+    QVERIFY(writeFile(path, R"({"franchises":{"Sample":[
+        {"id":"lantern","name":"The Lantern Keeper","console":"nes"},
+        {"id":"kite","name":"Kite, The","console":"nes"}
+    ]}})"));
+
+    Library library;
+    QVERIFY2(library.loadConfig(config), qPrintable(library.error()));
+    Catalogue catalogue(temp.filePath(QStringLiteral("collections.json")));
+    QVERIFY(catalogue.load(path));
+    catalogue.matchAgainst(&library);
+    QVERIFY(catalogue.entry(QStringLiteral("lantern"))->owned());
+    QVERIFY(catalogue.entry(QStringLiteral("kite"))->owned());
 }
 
 void MetadataTests::progressSurvivesMultipleWindowsAndReloads()

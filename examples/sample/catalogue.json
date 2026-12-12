@@ -1,0 +1,10 @@
+{
+  "built": "2026-12-12",
+  "franchises": {
+    "Paper Comet": [
+      { "id": "paper-comet-1-nes", "name": "Paper Comet", "console": "nes", "platform": "Nintendo Entertainment System", "year": 1991, "kind": "game" },
+      { "id": "paper-comet-2-nes", "name": "Paper Comet II", "console": "nes", "platform": "Nintendo Entertainment System", "year": 1993, "kind": "game" },
+      { "id": "paper-comet-3-gb", "name": "Paper Comet III", "console": "gb", "platform": "Game Boy", "year": 1995, "kind": "game" }
+    ]
+  }
+}

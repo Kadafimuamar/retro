@@ -28,6 +28,13 @@ class Game : public QObject {
     Q_PROPERTY(QDateTime release   READ release     CONSTANT)
     Q_PROPERTY(int     releaseYear READ releaseYear CONSTANT)
     Q_PROPERTY(QString file        READ file        CONSTANT)
+    // What set this release apart in its file name — region, revision,
+    // disc — when the title was cleaned. "version" is the same, joined
+    // for display. "ambiguous" is true when another game on the same
+    // console has the same title, so the version must be shown.
+    Q_PROPERTY(QStringList tags    READ tags        CONSTANT)
+    Q_PROPERTY(QString version     READ version     CONSTANT)
+    Q_PROPERTY(bool    ambiguous   READ ambiguous   CONSTANT)
     // When the ROM landed, from the file's own mtime. Not when the
     // game came out — that is release.
     Q_PROPERTY(QDateTime added     READ added       CONSTANT)
@@ -74,6 +81,10 @@ public:
     QDateTime release() const   { return m_release; }
     int     releaseYear() const { return m_releaseYear; }
     QString file() const        { return m_file; }
+    QStringList tags() const    { return m_tags; }
+    QString version() const     { return m_tags.join(QStringLiteral(" · ")); }
+    bool    ambiguous() const   { return m_ambiguous; }
+    void    setAmbiguous(bool v) { m_ambiguous = v; }
     QDateTime added() const     { return m_added; }
     int  timeToBeat() const     { return m_ownTimeToBeat > 0 ? m_ownTimeToBeat
                                                              : m_timeToBeat; }
@@ -112,7 +123,8 @@ signals:
 private:
     QString m_id, m_title, m_sortBy, m_franchise, m_summary, m_description;
     QString m_developer, m_publisher, m_genre, m_file, m_blocked;
-    QStringList m_launchCommand;
+    QStringList m_launchCommand, m_tags;
+    bool m_ambiguous = false;
     int m_players = 1, m_releaseYear = 0, m_timeToBeat = 0, m_ownTimeToBeat = 0;
     QDateTime m_release, m_lastPlayed, m_added;
     QVariantMap m_assets;

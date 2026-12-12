@@ -1,4 +1,5 @@
 #include "Api.h"
+#include "Check.h"
 #include "Frontend.h"
 #include "Library.h"
 
@@ -47,8 +48,12 @@ static int launchFromCommandLine(QGuiApplication& app, Api& api, const QString& 
     Game* match = api.library()->byId(query);
     if (!match) {
         QList<Game*> matches;
+        // A title, or the file name it came from: after title cleaning,
+        // "Tetris (USA)" is still the way to name one release exactly.
         for (Game* game : api.library()->games()->games()) {
-            if (game->title() == query)
+            const QFileInfo file(game->file());
+            if (game->title() == query || file.fileName() == query
+                || file.completeBaseName() == query)
                 matches.append(game);
         }
         if (matches.isEmpty()) {
@@ -56,9 +61,9 @@ static int launchFromCommandLine(QGuiApplication& app, Api& api, const QString& 
             return 1;
         }
         if (matches.size() > 1) {
-            err << "Several games have this title. Choose one of these IDs:\n";
+            err << "Several games have this title. Launch one by ID or file name:\n";
             for (const Game* game : matches)
-                err << "  " << game->id() << "  " << game->file() << '\n';
+                err << "  " << game->id() << "  " << QFileInfo(game->file()).fileName() << '\n';
             return 1;
         }
         match = matches.first();
@@ -133,6 +138,10 @@ int main(int argc, char* argv[])
         QStringLiteral("pad-test"),
         QStringLiteral("Print controller input and quit on Ctrl-C"));
     parser.addOption(padTestOpt);
+    QCommandLineOption checkOpt(
+        QStringLiteral("check"),
+        QStringLiteral("Check the folder configuration, emulators and artwork, then quit"));
+    parser.addOption(checkOpt);
     parser.process(app);
 
     if (parser.isSet(configOpt) && parser.isSet(libraryOpt)) {
@@ -189,6 +198,15 @@ int main(int argc, char* argv[])
     if (allowLegacyLaunch && !parser.isSet(libraryOpt)) {
         QTextStream(stderr) << "--trust-legacy-launch applies to a Pegasus export selected with --library.\n";
         return 2;
+    }
+
+    if (parser.isSet(checkOpt)) {
+        if (useExport) {
+            QTextStream(stderr) << "--check reads a folder configuration. Use it with --config or the default library.json.\n";
+            return 2;
+        }
+        QTextStream out(stdout);
+        return checkLibrary(parser.isSet(configOpt) ? parser.value(configOpt) : defaultConfig, out);
     }
 
     const QString libraryPath = useExport

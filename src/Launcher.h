@@ -41,3 +41,8 @@ private:
 // Split a legacy command into arguments. Shell expansion and control
 // operators are never evaluated by Retro.
 QStringList tokenizeCommand(const QString& cmd);
+
+// The executable a launch of this program name would run, or an empty
+// string. Absolute paths must be executable files; bare names are looked
+// up on the absolute entries of PATH only.
+QString resolveProgram(const QString& name);

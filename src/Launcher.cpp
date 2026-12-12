@@ -108,6 +108,11 @@ QString findProgram(const QString& name)
 
 } // namespace
 
+QString resolveProgram(const QString& name)
+{
+    return findProgram(name);
+}
+
 Launcher::Launcher(QObject* parent) : QObject(parent) {}
 
 void Launcher::setWindow(QQuickWindow* window)

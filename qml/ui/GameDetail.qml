@@ -181,6 +181,7 @@ FocusScope {
         var all = [
             { "k": "Released",     "v": T.releaseDate(game) },
             { "k": "Console",      "v": root.systemName },
+            { "k": "Version",      "v": game.version || "" },
             { "k": "Developer",    "v": game.developer || "" },
             { "k": "Publisher",    "v": game.publisher || "" },
             { "k": "Genre",        "v": game.genre || "" },

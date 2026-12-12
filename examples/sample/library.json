@@ -1,0 +1,22 @@
+{
+  "systems": [
+    {
+      "id": "nes",
+      "name": "Nintendo Entertainment System",
+      "abbr": "NES",
+      "brand": "nintendo",
+      "year": 1985,
+      "directory": "games/nes",
+      "extensions": ["nes"]
+    },
+    {
+      "id": "gb",
+      "name": "Game Boy",
+      "abbr": "GB",
+      "brand": "nintendo",
+      "year": 1989,
+      "directory": "games/gb",
+      "extensions": ["gb"]
+    }
+  ]
+}

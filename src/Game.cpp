@@ -62,6 +62,12 @@ Game::Game(const QJsonObject& j, Collection* collection, QObject* parent)
         m_release = QDateTime(QDate(m_releaseYear, 1, 1), QTime(0, 0));
     else if (m_release.isValid() && m_releaseYear == 0)
         m_releaseYear = m_release.date().year();
+    const QJsonArray tags = j.value("tags").toArray();
+    for (const QJsonValue& tag : tags) {
+        const QString text = tag.toString().simplified();
+        if (!text.isEmpty() && m_tags.size() < 16)
+            m_tags << text.left(64);
+    }
     m_assets = readAssets(j);
     m_legacyScan = j.value("legacyScan").toString();
 }

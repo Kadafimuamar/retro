@@ -139,7 +139,30 @@ Item {
                     color: T.color.groundDeep
                     clip: true
 
+                    // Initials until (or unless) artwork loads, as on the
+                    // grid: an empty square reads as a broken image.
+                    Text {
+                        anchors.centerIn: parent
+                        visible: thumbArt.status !== Image.Ready
+                        text: {
+                            if (!card.game || !card.game.title)
+                                return "?"
+                            var w = String(card.game.title)
+                                .replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/)
+                            var out = ""
+                            for (var i = 0; i < w.length && out.length < 2; i++)
+                                if (w[i].length) out += w[i][0].toUpperCase()
+                            return out || "?"
+                        }
+                        font.family: T.font.ui
+                        font.pixelSize: T.size.body * root.scale_
+                        font.weight: Font.DemiBold
+                        font.letterSpacing: 1 * root.scale_
+                        color: T.color.textDim
+                    }
+
                     Image {
+                        id: thumbArt
                         anchors.fill: parent
                         source: (card.game && card.game.assets)
                                 ? (root.coverFor(card.game)
@@ -213,12 +236,22 @@ Item {
                         text: {
                             if (!card.game)
                                 return ""
-                            if (root.meta === "added")
-                                return T.lastPlayed(card.game.added)
-                            var when = T.lastPlayed(card.game.lastPlayed)
-                            var dur = T.playTime(card.game.playTime)
-                            if (when && dur) return when + "  ·  " + dur
-                            return when || dur
+                            // Home mixes consoles, so say which one; the
+                            // version only when this console has two.
+                            var version = card.game.ambiguous ? card.game.version : ""
+                            var parts = []
+                            if (card.game.collection && card.game.collection.abbr)
+                                parts.push(card.game.collection.abbr)
+                            if (version) parts.push(version)
+                            if (root.meta === "added") {
+                                parts.push(T.lastPlayed(card.game.added))
+                            } else {
+                                var when = T.lastPlayed(card.game.lastPlayed)
+                                var dur = T.playTime(card.game.playTime)
+                                if (when) parts.push(when)
+                                if (dur) parts.push(dur)
+                            }
+                            return parts.filter(function(p) { return !!p }).join("  ·  ")
                         }
                         font.family: T.font.ui
                         font.features: T.tabular

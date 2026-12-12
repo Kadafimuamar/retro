@@ -82,6 +82,15 @@ def check(args, root):
         assert not (documentation / name).exists(), name
     screenshot(run_retro, work, "960x540")
 
+    # The bundled sample opens without an emulator, from a read-only copy.
+    sample = documentation / "examples/sample/library.json"
+    for path in sample.parent.rglob("*"):
+        assert (source / "examples/sample" / path.relative_to(sample.parent)).exists(), path
+    checked = run_retro("--config", str(sample), "--check").stdout
+    assert "Ready: 2 consoles, 6 games." in checked, checked
+    assert "Covers     3 of 4 found automatically" in checked, checked
+    screenshot(run_retro, work, "1280x720", "--config", str(sample))
+
     roms = work / "ROMs"
     roms.mkdir()
     title = "Paper Comet #1"
@@ -133,6 +142,25 @@ def check(args, root):
     run_retro("--launch", title)
     assert json.loads(output.read_text()) == [str(game)]
     run_retro("--launch", "Unknown title", expected=1)
+    assert "Ready: 1 console, 1 game." in run_retro("--check").stdout
+
+    # Two releases of one game share a clean title. Naming only the title
+    # must list both and launch neither; the file name picks one exactly.
+    output.unlink()
+    twins = ["Twin Comet (USA).demo", "Twin Comet (Japan) (Rev 1).demo"]
+    for name in twins:
+        (roms / name).write_bytes(rom_data)
+    result = run_retro("--launch", "Twin Comet", expected=1)
+    assert all(name in result.stderr for name in twins), result.stderr
+    assert not output.exists()
+    run_retro("--launch", "Twin Comet (Japan) (Rev 1)")
+    assert json.loads(output.read_text()) == [str(roms / twins[1])]
+    output.unlink()
+    run_retro("--launch", twins[0])
+    assert json.loads(output.read_text()) == [str(roms / twins[0])]
+    output.unlink()
+    for name in twins:
+        (roms / name).unlink()
 
     # Installing the same release over itself exercises the update path.
     configure_before = config.read_bytes()

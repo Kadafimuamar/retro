@@ -386,6 +386,17 @@ bool Library::apply(const QJsonObject& root, const QString& error)
         m_byId.insert(g->id(), g);
     }
 
+    // Two releases of one game on one console need their versions on
+    // show, or the shelf offers two identical tiles.
+    QHash<QString, QList<Game*>> sameTitle;
+    for (Game* g : games)
+        sameTitle[(g->collection() ? g->collection()->shortName() : QString())
+                  + QChar::Null + g->title().toCaseFolded()].append(g);
+    for (const QList<Game*>& group : std::as_const(sameTitle))
+        if (group.size() > 1)
+            for (Game* g : group)
+                g->setAmbiguous(true);
+
     // Collections with no games are kept: the rail offers to show them,
     // and a console you have not filled yet is still part of the shelf.
     const QList<Game*> previousGames = m_games.games();

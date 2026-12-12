@@ -1,12 +1,15 @@
+#include "Check.h"
 #include "Collection.h"
 #include "Game.h"
 #include "Launcher.h"
 #include "Library.h"
+#include "Titles.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QImage>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -14,6 +17,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QTextStream>
 #include <QThread>
 #include <QUrl>
 #include <sys/stat.h>
@@ -71,6 +75,10 @@ private slots:
     void legacyCommandArguments();
     void emulatorArgumentsArePassedLiterally();
     void launchFailuresAreReported();
+    void cleanTitles_data();
+    void cleanTitles();
+    void scanFindsArtworkAndVersions();
+    void checkReportsSetupProblems();
 };
 
 void LibraryTests::scanRelativeDirectories()
@@ -184,6 +192,15 @@ void LibraryTests::rejectInvalidConfiguration_data()
     QTest::newRow("arguments as shell string") << json({ invalid });
     invalid.insert("emulator", QJsonObject{ { "program", "./emulator" } });
     QTest::newRow("relative emulator path") << json({ invalid });
+    invalid = valid;
+    invalid.insert("titles", "pretty");
+    QTest::newRow("unknown title mode") << json({ invalid });
+    invalid = valid;
+    invalid.insert("covers", 3);
+    QTest::newRow("covers as a number") << json({ invalid });
+    invalid = valid;
+    invalid.insert("screenshots", QJsonArray{ "shots", 4 });
+    QTest::newRow("screenshot folder not a string") << json({ invalid });
 }
 
 void LibraryTests::rejectInvalidConfiguration()
@@ -376,6 +393,177 @@ void LibraryTests::launchFailuresAreReported()
     QCOMPARE(failed.count(), 3);
     QVERIFY(failed.last().at(0).toString().contains("ROM file"));
     QVERIFY(!launcher.running());
+}
+
+void LibraryTests::cleanTitles_data()
+{
+    QTest::addColumn<QString>("file");
+    QTest::addColumn<QString>("title");
+    QTest::addColumn<QString>("sortTitle");
+    QTest::addColumn<QStringList>("tags");
+    QTest::newRow("no-intro region") << "Metroid (Europe)" << "Metroid" << "Metroid"
+                                     << QStringList{ "Europe" };
+    QTest::newRow("trailing article") << "Legend of Zelda, The (USA) (Rev 1)"
+                                      << "The Legend of Zelda" << "Legend of Zelda"
+                                      << QStringList{ "USA", "Rev 1" };
+    QTest::newRow("article before subtitle")
+        << "Legend of Zelda, The - A Link to the Past (USA)"
+        << "The Legend of Zelda - A Link to the Past" << "Legend of Zelda - A Link to the Past"
+        << QStringList{ "USA" };
+    QTest::newRow("goodtools codes") << "Tetris (USA) [!]" << "Tetris" << "Tetris"
+                                     << QStringList{ "USA" };
+    QTest::newRow("goodtools translation and hack") << "Mother (J) [T+Eng1.0] [h1C]"
+                                                    << "Mother" << "Mother"
+                                                    << QStringList{ "J", "Translated (Eng)", "Hack" };
+    QTest::newRow("bad dump") << "Game [b1]" << "Game" << "Game" << QStringList{ "Bad dump" };
+    QTest::newRow("underscores") << "super_mario_land" << "super mario land"
+                                 << "super mario land" << QStringList{};
+    QTest::newRow("real underscores kept") << "A_B Test" << "A_B Test" << "A_B Test"
+                                           << QStringList{};
+    QTest::newRow("plain") << "Paper Comet #1" << "Paper Comet #1" << "Paper Comet #1"
+                           << QStringList{};
+    QTest::newRow("only tags") << "(Disc 1)" << "(Disc 1)" << "(Disc 1)" << QStringList{};
+    QTest::newRow("duplicate tags once") << "Game (USA) (USA)" << "Game" << "Game"
+                                         << QStringList{ "USA" };
+    QTest::newRow("article in the middle stays") << "Tales, A Life" << "Tales, A Life"
+                                                 << "Tales, A Life" << QStringList{};
+}
+
+void LibraryTests::cleanTitles()
+{
+    QFETCH(QString, file);
+    QFETCH(QString, title);
+    QFETCH(QString, sortTitle);
+    QFETCH(QStringList, tags);
+    const Titles::Clean clean = Titles::fromFileName(file);
+    QCOMPARE(clean.title, title);
+    QCOMPARE(clean.sortTitle, sortTitle);
+    QCOMPARE(clean.tags, tags);
+    QCOMPARE(Titles::thumbnailName(QStringLiteral("A: B/C?")), QStringLiteral("A_ B_C_"));
+}
+
+void LibraryTests::scanFindsArtworkAndVersions()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QDir root(temp.path());
+    QVERIFY(root.mkpath("roms/covers"));
+    QVERIFY(root.mkpath("roms/Named_Snaps"));
+    QVERIFY(root.mkpath("art"));
+    QImage image(8, 8, QImage::Format_RGB32);
+    image.fill(Qt::red);
+    for (const char* rom : { "Comet (USA).nes", "Comet (Japan) (Rev 1).nes", "Lantern (Europe).nes",
+                             "Kite: Sky (USA).nes", "Plain.nes" })
+        QVERIFY(writeFile(root.filePath(QStringLiteral("roms/") + rom), "synthetic"));
+    QVERIFY(image.save(root.filePath("roms/Comet (USA).png")));          // beside the ROM
+    QVERIFY(image.save(root.filePath("roms/covers/Lantern.png")));       // by clean title
+    QVERIFY(image.save(root.filePath("roms/covers/Kite_ Sky (USA).jpg"))); // libretro name
+    QVERIFY(image.save(root.filePath("roms/Named_Snaps/Lantern (Europe).png")));
+    // A PNG name holding other bytes must never reach the image decoder.
+    QVERIFY(writeFile(root.filePath("roms/covers/Plain.png"), "not an image"));
+
+    const QString config = root.filePath("library.json");
+    QVERIFY(writeConfig(config, systemConfig("roms")));
+    Library library;
+    QVERIFY2(library.loadConfig(config), qPrintable(library.error()));
+    QCOMPARE(library.games()->rowCount(), 5);
+
+    QHash<QString, Game*> byFile;
+    for (Game* game : library.games()->games())
+        byFile.insert(QFileInfo(game->file()).fileName(), game);
+    Game* usa = byFile.value("Comet (USA).nes");
+    Game* japan = byFile.value("Comet (Japan) (Rev 1).nes");
+    Game* lantern = byFile.value("Lantern (Europe).nes");
+    Game* kite = byFile.value("Kite: Sky (USA).nes");
+    Game* plain = byFile.value("Plain.nes");
+    QVERIFY(usa && japan && lantern && kite && plain);
+
+    QCOMPARE(usa->title(), QStringLiteral("Comet"));
+    QCOMPARE(japan->version(), QStringLiteral("Japan · Rev 1"));
+    QVERIFY(usa->ambiguous() && japan->ambiguous());
+    QVERIFY(!lantern->ambiguous());
+
+    const auto path = [](Game* game, const char* key) {
+        return QUrl(game->assets().value(key).toString()).toLocalFile();
+    };
+    QCOMPARE(path(usa, "boxFront"), root.filePath("roms/Comet (USA).png"));
+    QVERIFY(path(japan, "boxFront").isEmpty());
+    QCOMPARE(path(lantern, "boxFront"), root.filePath("roms/covers/Lantern.png"));
+    QCOMPARE(path(kite, "boxFront"), root.filePath("roms/covers/Kite_ Sky (USA).jpg"));
+    QVERIFY(path(plain, "boxFront").isEmpty());
+    QCOMPARE(lantern->assets().value("screenshots").toStringList(),
+             QStringList{ QUrl::fromLocalFile(root.filePath("roms/Named_Snaps/Lantern (Europe).png"))
+                              .toString(QUrl::FullyEncoded) });
+
+    // Progress keys on the path, so cleaning titles never moves an ID.
+    const QString id = usa->id();
+
+    // A configured folder replaces the conventions, and file titles stay raw.
+    QVERIFY(image.save(root.filePath("art/Comet (Japan) (Rev 1).png")));
+    QJsonObject system = systemConfig("roms");
+    system.insert("covers", "art");
+    system.insert("titles", "file");
+    QVERIFY(writeConfig(config, system));
+    QVERIFY2(library.reload(), qPrintable(library.error()));
+    for (Game* game : library.games()->games())
+        byFile.insert(QFileInfo(game->file()).fileName(), game);
+    japan = byFile.value("Comet (Japan) (Rev 1).nes");
+    lantern = byFile.value("Lantern (Europe).nes");
+    QCOMPARE(japan->title(), QStringLiteral("Comet (Japan) (Rev 1)"));
+    QVERIFY(japan->tags().isEmpty() && !japan->ambiguous());
+    QCOMPARE(path(japan, "boxFront"), root.filePath("art/Comet (Japan) (Rev 1).png"));
+    QVERIFY(path(lantern, "boxFront").isEmpty());
+    QCOMPARE(byFile.value("Comet (USA).nes")->id(), id);
+}
+
+void LibraryTests::checkReportsSetupProblems()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QDir root(temp.path());
+    QVERIFY(root.mkpath("roms"));
+    QVERIFY(root.mkpath("empty"));
+    QVERIFY(writeFile(root.filePath("roms/Comet.nes"), "synthetic"));
+    const QString config = root.filePath("library.json");
+
+    QString text;
+    QTextStream out(&text);
+    QCOMPARE(checkLibrary(config, out), 1);
+    QVERIFY(text.contains(QStringLiteral("Set up your library")));
+
+    QJsonObject browse = systemConfig("roms");
+    QJsonObject missing = systemConfig("empty");
+    missing.insert("id", "gb");
+    missing.insert("emulator", QJsonObject{
+        { "program", QCoreApplication::applicationFilePath() },
+        { "arguments", QJsonArray{ "-L", root.filePath("missing-core.so"), "{file.path}" } } });
+    QVERIFY(writeJson(config, { { "systems", QJsonArray{ browse, missing } } }));
+    // An empty folder is worth a warning but nothing fails to start.
+    text.clear();
+    QCOMPARE(checkLibrary(config, out), 0);
+    QVERIFY2(text.contains(QStringLiteral("0 problems, 1 warning.")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("none — games can be browsed")), qPrintable(text));
+    QVERIFY2(text.contains(QStringLiteral("none found")), qPrintable(text));
+    // No game means no sample command, so only the program is checked.
+    QVERIFY2(!text.contains(QStringLiteral("missing-core.so")), qPrintable(text));
+
+    QVERIFY(writeFile(root.filePath("empty/Lantern.nes"), "synthetic"));
+    text.clear();
+    QCOMPARE(checkLibrary(config, out), 1);
+    QVERIFY2(text.contains(QStringLiteral("argument path does not exist: ") + root.filePath("missing-core.so")),
+             qPrintable(text));
+
+    missing.insert("emulator", QJsonObject{ { "program", "retro-no-such-emulator" } });
+    QVERIFY(writeJson(config, { { "systems", QJsonArray{ browse, missing } } }));
+    text.clear();
+    QCOMPARE(checkLibrary(config, out), 1);
+    QVERIFY2(text.contains(QStringLiteral("cannot find retro-no-such-emulator")), qPrintable(text));
+
+    missing.insert("emulator", QJsonObject{ { "program", QCoreApplication::applicationFilePath() } });
+    QVERIFY(writeJson(config, { { "systems", QJsonArray{ browse, missing } } }));
+    text.clear();
+    QCOMPARE(checkLibrary(config, out), 0);
+    QVERIFY2(text.contains(QStringLiteral("Ready: 2 consoles, 2 games.")), qPrintable(text));
 }
 
 int main(int argc, char** argv)

@@ -1,4 +1,6 @@
 #include "Scanner.h"
+#include "Artwork.h"
+#include "Titles.h"
 
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -8,6 +10,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
+#include <QHash>
 #include <QSet>
 #include <algorithm>
 
@@ -83,6 +86,77 @@ QString gameId(const QString& systemId, const QString& relativePath)
         QCryptographicHash::hash(key, QCryptographicHash::Sha256).toHex());
 }
 
+const QStringList& imageSuffixes()
+{
+    static const QStringList suffixes{ QStringLiteral("png"), QStringLiteral("jpg"),
+                                       QStringLiteral("jpeg"), QStringLiteral("webp") };
+    return suffixes;
+}
+
+// Images in one flat folder, by lower-case base name. PNG wins over the
+// other formats when a pack carries both.
+using ImageIndex = QHash<QString, QString>;
+
+void indexImages(const QString& directory, ImageIndex& index)
+{
+    QDirIterator iterator(directory, QDir::Files | QDir::NoSymLinks | QDir::Readable);
+    QHash<QString, int> rank;
+    while (iterator.hasNext()) {
+        iterator.next();
+        const QFileInfo info = iterator.fileInfo();
+        const int order = imageSuffixes().indexOf(info.suffix().toLower());
+        if (order < 0)
+            continue;
+        const QString key = info.completeBaseName().toLower();
+        if (!index.contains(key) || order < rank.value(key)) {
+            index.insert(key, info.filePath());
+            rank.insert(key, order);
+        }
+    }
+}
+
+// Where artwork for one system might live. A configured folder replaces
+// the conventional ones, so a deliberate choice is never second-guessed.
+bool artworkFolders(const QJsonValue& configured, const QDir& configDir, const QDir& root,
+                    const QStringList& conventional, QStringList& folders)
+{
+    QStringList candidates;
+    if (configured.isString()) {
+        candidates << configDir.absoluteFilePath(configured.toString());
+    } else if (configured.isArray()) {
+        for (const QJsonValue& value : configured.toArray()) {
+            if (!value.isString())
+                return false;
+            candidates << configDir.absoluteFilePath(value.toString());
+        }
+    } else if (configured.isUndefined() || configured.isNull()) {
+        for (const QString& name : conventional)
+            candidates << root.absoluteFilePath(name);
+    } else {
+        return false;
+    }
+    for (const QString& candidate : candidates) {
+        if (candidate.contains(QChar::Null))
+            return false;
+        const QFileInfo info(QDir::cleanPath(candidate));
+        if (info.isDir() && info.isReadable() && !info.isSymLink())
+            folders << info.absoluteFilePath();
+    }
+    return true;
+}
+
+QString findImage(const QList<ImageIndex>& indexes, const QStringList& names)
+{
+    for (const ImageIndex& index : indexes) {
+        for (const QString& name : names) {
+            const QString path = index.value(name.toLower());
+            if (!path.isEmpty() && Artwork::isRasterFile(QFileInfo(path)))
+                return path;
+        }
+    }
+    return {};
+}
+
 } // namespace
 
 bool scanLibrary(const QString& configPath, QJsonObject& library, QString& error)
@@ -142,39 +216,101 @@ bool scanLibrary(const QString& configPath, QJsonObject& library, QString& error
             return false;
         }
 
+        const QJsonValue titleMode = system.value("titles");
+        if (!titleMode.isUndefined() && titleMode != QJsonValue(QStringLiteral("clean"))
+            && titleMode != QJsonValue(QStringLiteral("file"))) {
+            error = QStringLiteral("System '%1' has an invalid titles setting. Use \"clean\" or \"file\".").arg(id);
+            return false;
+        }
+        const bool cleanTitles = titleMode.toString(QStringLiteral("clean")) == QLatin1String("clean");
+
+        QStringList coverFolders, shotFolders;
+        if (!artworkFolders(system.value("covers"), configDir, root,
+                            { QStringLiteral("covers"), QStringLiteral("media/covers"),
+                              QStringLiteral("media/box2dfront"), QStringLiteral("boxart"),
+                              QStringLiteral("Named_Boxarts") }, coverFolders)
+            || !artworkFolders(system.value("screenshots"), configDir, root,
+                               { QStringLiteral("screenshots"), QStringLiteral("media/screenshots"),
+                                 QStringLiteral("snaps"), QStringLiteral("Named_Snaps") }, shotFolders)) {
+            error = QStringLiteral("System '%1' lists invalid artwork folders. Use a path or an array of paths.").arg(id);
+            return false;
+        }
+        QList<ImageIndex> coverIndexes, shotIndexes;
+        for (const QString& folder : coverFolders) {
+            coverIndexes.append(ImageIndex());
+            indexImages(folder, coverIndexes.last());
+        }
+        for (const QString& folder : shotFolders) {
+            shotIndexes.append(ImageIndex());
+            indexImages(folder, shotIndexes.last());
+        }
+
         // Do not follow links out of the selected tree, and do not look inside
         // archives. Each configured extension represents a launchable file.
+        // Images found on the way may be covers saved beside their game.
         QDirIterator iterator(root.absolutePath(), QDir::Files | QDir::NoSymLinks | QDir::Readable,
                               QDirIterator::Subdirectories);
         QList<QFileInfo> files;
+        QHash<QString, ImageIndex> beside;
         while (iterator.hasNext()) {
             iterator.next();
             const QFileInfo info = iterator.fileInfo();
-            if (extensions.contains(info.suffix().toLower()) && info.isFile())
+            const QString suffix = info.suffix().toLower();
+            if (extensions.contains(suffix) && info.isFile())
                 files.append(info);
+            else if (imageSuffixes().contains(suffix))
+                beside[info.absolutePath()].insert(info.completeBaseName().toLower(), info.filePath());
         }
         std::sort(files.begin(), files.end(), [](const QFileInfo& left, const QFileInfo& right) {
             return left.filePath() < right.filePath();
         });
 
+        int covered = 0;
         for (const QFileInfo& info : files) {
             const QString relativePath = root.relativeFilePath(info.filePath());
-            games.append(QJsonObject{
+            const QString base = info.completeBaseName();
+            QJsonObject game{
                 { "id", gameId(id, relativePath) },
-                { "title", info.completeBaseName() },
+                { "title", base },
                 { "collection", id },
                 { "file", info.filePath() },
                 { "added", info.lastModified().toSecsSinceEpoch() },
                 { "launchProgram", program },
                 { "launchArguments", arguments }
-            });
+            };
+            QStringList names{ base, Titles::thumbnailName(base) };
+            if (cleanTitles) {
+                const Titles::Clean clean = Titles::fromFileName(base);
+                game.insert("title", clean.title);
+                game.insert("sortTitle", clean.sortTitle);
+                game.insert("tags", QJsonArray::fromStringList(clean.tags));
+                names << clean.title << Titles::thumbnailName(clean.title);
+            }
+            names.removeDuplicates();
+
+            QList<ImageIndex> coverSources{ beside.value(info.absolutePath()) };
+            coverSources.append(coverIndexes);
+            const QString cover = findImage(coverSources, names);
+            const QString shot = findImage(shotIndexes, names);
+            QJsonObject assets;
+            if (!cover.isEmpty()) {
+                assets.insert("boxFront", cover);
+                ++covered;
+            }
+            if (!shot.isEmpty())
+                assets.insert("screenshots", QJsonArray{ shot });
+            if (!assets.isEmpty())
+                game.insert("assets", assets);
+            games.append(game);
         }
 
         collections.append(QJsonObject{
             { "shortname", id }, { "name", name },
             { "abbr", system.value("abbr").toString(id.left(4).toUpper()) },
             { "brand", system.value("brand") }, { "year", system.value("year") },
-            { "order", collections.size() }, { "count", files.size() }
+            { "order", collections.size() }, { "count", files.size() },
+            { "directory", root.absolutePath() }, { "program", program },
+            { "covers", covered }
         });
     }
 
