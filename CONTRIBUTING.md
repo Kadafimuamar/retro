@@ -54,3 +54,35 @@ Run one suite with `ctest --test-dir build -R ui_tests --output-on-failure`. Dis
 - Update `docs/GUIDE.md` when you change a control, option or configuration field.
 - For interface or controller changes, describe window size, display session, input device and results. Include a screenshot with synthetic data when helpful.
 - Record the origin and redistribution terms of outside contributions. Keep ROMs, BIOS files, game covers, personal library exports, credentials, private paths and saves out of issues and Git.
+
+## Review workflow
+
+Every open pull request carries one status label so anyone can see where it stands. The labels only summarise. GitHub's own review state (**Approved**, **Changes requested**) and the check results on the pull request are the source of truth. If a label disagrees with them, trust GitHub and fix the label.
+
+| Label | Meaning |
+| --- | --- |
+| [`in progress`](https://github.com/arthur-devv/retro/labels/in%20progress) | A draft, or the author is still working on it. Not ready for review. |
+| [`under review`](https://github.com/arthur-devv/retro/labels/under%20review) | Ready for review, waiting for or receiving a maintainer's review. |
+| [`changes requested`](https://github.com/arthur-devv/retro/labels/changes%20requested) | A maintainer submitted a GitHub review that requests changes. |
+| [`approved`](https://github.com/arthur-devv/retro/labels/approved) | A maintainer approved it in a GitHub review and all checks pass. |
+| [`on hold`](https://github.com/arthur-devv/retro/labels/on%20hold) | Paused by a maintainer. The reason is in a comment. |
+
+### For contributors
+
+Maintainers set the labels, so you don't need to. Open your pull request as a draft while you are still working on it, and mark it **Ready for review** when it is done. After a review that requests changes, push your fixes, reply to the comments and use **Re-request review**. Your pull request then goes back to `under review`.
+
+### For maintainers
+
+- Keep exactly one status label on each open pull request. When the status changes, remove the old label in the same edit as you add the new one.
+- Label a pull request only with the status it has now:
+  - `in progress`: it is a draft, or the author has said it isn't ready.
+  - `under review`: it is ready for review, or the author has pushed changes and asked for another review.
+  - `changes requested`: only after you submit a GitHub review with **Request changes**.
+  - `approved`: only after you submit a GitHub review with **Approve** and every check has passed.
+  - `on hold`: you have paused it deliberately and left a comment saying why and what would resume it.
+- Approve and request changes with GitHub's review feature, never with a label alone. Merging depends on an approving review and passing checks, not on the label.
+- If new commits arrive or a check fails after approval, move the pull request back to `under review` until it is reviewed again and the checks pass.
+- When taking a pull request off hold, replace `on hold` with the label that matches its GitHub review state.
+- Checks for a first-time contributor's pull request wait for a maintainer to approve the workflow run. Approve the run after reading the changes, and don't treat checks that haven't run as passing.
+- Remove the status label when a pull request is merged or closed.
+- Status labels are for pull requests only. Issues are claimed by commenting on them.
