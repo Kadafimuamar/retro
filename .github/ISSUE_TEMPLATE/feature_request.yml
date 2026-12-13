@@ -1,7 +1,12 @@
 name: Feature request
 description: Propose an improvement to Retro
 title: "[Feature] "
+labels: ["enhancement"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea. Check the [roadmap](https://github.com/arthur-devv/retro/blob/main/ROADMAP.md) and existing issues first. For open-ended ideas, start a [Discussion](https://github.com/arthur-devv/retro/discussions).
   - type: textarea
     id: problem
     attributes:
@@ -13,3 +18,15 @@ body:
     id: change
     attributes:
       label: What change would help?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered (optional)
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to work on this myself.
