@@ -3,3 +3,6 @@
 /.venv/
 /dist/
 /CMakeUserPresets.json
+.env
+.env.*
+!.env.example
