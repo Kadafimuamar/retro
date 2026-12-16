@@ -20,9 +20,11 @@ FocusScope {
         backLabel: "Collections"
         title: root.franchise ? root.franchise.name : ""
         subtitle: root.franchise
-                  ? root.franchise.owned + " of " + root.franchise.total
-                    + " collected  ·  " + root.franchise.missing + " missing  ·  since "
-                    + root.franchise.firstYear
+                  ? [root.franchise.owned + " of " + root.franchise.total + " collected",
+                     root.franchise.missing + " missing",
+                     root.franchise.firstYear > 0
+                         ? "since " + root.franchise.firstYear : ""]
+                        .filter(function(part) { return !!part }).join("  ·  ")
                   : ""
         onClosed: root.closed()
     }
