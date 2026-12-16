@@ -53,10 +53,13 @@ To use folders elsewhere, set `"covers"` or `"screenshots"` on the console to a 
 | Toggle favourite on the game grid | F | X |
 | Toggle wishlist on Missing Games | F | X |
 | Open filters | T | Y |
+| Cycle game grid sort modes | S | — |
 | Previous or next console | Q / E | Left / right shoulder |
 | Page up or down | Page Up / Page Down | Left / right trigger |
 
 Press `/` to search. In the game grid, click to open details or right-click to play. On the Home game cards, click to resume or right-click for details. Click the time-to-beat estimate on a game page to enter a value such as `8h 30m`, `90m` or `2.5h`.
+
+Use the game grid sort button or press **S** to cycle through sort modes. **Recently added** shows newer files first, using file modification time rather than the game's release date.
 
 If A and B feel reversed, use `--pad-test` to identify the SDL names. Edit `pad.json` in the configuration directory and restart Retro. For example, set `"a": "escape"` and `"b": "return"` to swap them. Use an empty string to unbind a button.
 

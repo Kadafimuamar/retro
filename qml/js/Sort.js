@@ -8,7 +8,8 @@ var MODES = [
     { label: "Title",        key: "title",       ascending: true  },
     { label: "Release year", key: "releaseYear", ascending: true  },
     { label: "Last played",  key: "lastPlayed",  ascending: false },
-    { label: "Play time",    key: "playTime",    ascending: false }
+    { label: "Play time",    key: "playTime",    ascending: false },
+    { label: "Recently added", key: "added",    ascending: false }
 ]
 
 function label(index) { var m = MODES[index]; return m ? m.label : MODES[0].label }

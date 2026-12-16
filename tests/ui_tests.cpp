@@ -3,6 +3,7 @@
 #include "Covers.h"
 #include "Library.h"
 #include "Frontend.h"
+#include "Memory.h"
 
 #include <QFile>
 #include <QImage>
@@ -21,6 +22,7 @@ class UiTests : public QObject {
 private slots:
     void shelfNavigation();
     void legacyCoverBackend();
+    void recentlyAddedSort();
 };
 
 static bool hasCover(QQuickItem* item, const QString& path)
@@ -203,6 +205,100 @@ void UiTests::shelfNavigation()
     QTRY_VERIFY(!shell->property("inDetail").toBool());
 
     QVERIFY2(errors.isEmpty(), qPrintable(errors.join('\n')));
+}
+
+static QQuickItem* visibleText(QQuickItem* item, const QString& text)
+{
+    if (!item->isVisible())
+        return nullptr;
+    if (item->property("text").toString() == text)
+        return item;
+    for (auto* child : item->childItems()) {
+        if (auto* match = visibleText(child, text))
+            return match;
+    }
+    return nullptr;
+}
+
+void UiTests::recentlyAddedSort()
+{
+    QTemporaryDir dir;
+    QVERIFY(dir.isValid());
+    const QString library = dir.filePath("library.json");
+    const QByteArray data = R"json({
+        "collections": [
+            {"shortname": "demo", "name": "Demo console", "count": 2},
+            {"shortname": "other", "name": "Other console", "count": 1}
+        ],
+        "games": [
+            {"id": "older", "title": "Aster", "collection": "demo", "added": 100},
+            {"id": "newer", "title": "Zinnia", "collection": "demo", "added": 200},
+            {"id": "elsewhere", "title": "Bramble", "collection": "other", "added": 300}
+        ]
+    })json";
+    QFile file(library);
+    QVERIFY(file.open(QIODevice::WriteOnly));
+    QCOMPARE(file.write(data), data.size());
+    file.close();
+
+    const QString config = dir.filePath("config");
+    {
+        Api api(library, config, {}, false);
+        auto* memory = qobject_cast<Memory*>(api.memoryObject());
+        QVERIFY(memory);
+        memory->set("collectionKey", "console:demo");
+        memory->set("sortMode", "Play time");
+        memory->set("sortAscending", false);
+    }
+
+    registerRetroTypes();
+    for (int run = 0; run < 2; ++run) {
+        Api api(library, config, {}, false);
+        QQmlApplicationEngine engine;
+        engine.rootContext()->setContextProperty("api", &api);
+        engine.rootContext()->setContextProperty("screenshotPath", QString());
+        engine.load(QUrl::fromLocalFile(QStringLiteral(RETRO_TEST_QML_DIR "/Main.qml")));
+        QVERIFY(!engine.rootObjects().isEmpty());
+        auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+        QVERIFY(window);
+        window->resize(960, 540);
+        QVERIFY(QTest::qWaitForWindowActive(window));
+        auto* shell = window->contentItem()->childItems().value(0);
+        QVERIFY(shell);
+        QTRY_COMPARE(shell->property("collectionKey").toString(), QString("console:demo"));
+
+        GameFilterModel* gridModel = nullptr;
+        for (auto* model : shell->findChildren<GameFilterModel*>()) {
+            if (model->collection() == "demo")
+                gridModel = model;
+        }
+        QVERIFY(gridModel);
+        QTRY_COMPARE(gridModel->rowCount(), 2);
+
+        if (run == 0) {
+            QCOMPARE(gridModel->sortMode(), QString("playTime"));
+            QTest::keyClick(window, Qt::Key_S);
+        }
+        QTRY_COMPARE(gridModel->sortMode(), QString("added"));
+        QVERIFY(!gridModel->sortAscending());
+        QTRY_VERIFY(visibleText(shell, "Recently added"));
+        QCOMPARE(gridModel->get(0)->id(), QString("newer"));
+        QCOMPARE(gridModel->get(1)->id(), QString("older"));
+
+        if (run == 1) {
+            // Cycle back to Play time, then enter the new mode with the sort button.
+            for (int i = 0; i < 5; ++i)
+                QTest::keyClick(window, Qt::Key_S);
+            QTRY_COMPARE(gridModel->sortMode(), QString("playTime"));
+            auto* label = visibleText(shell, "Play time");
+            QVERIFY(label);
+            const auto center = QPointF(label->width() / 2, label->height() / 2);
+            QTest::mouseClick(window, Qt::LeftButton, Qt::NoModifier,
+                              label->mapToScene(center).toPoint());
+            QTRY_COMPARE(gridModel->sortMode(), QString("added"));
+            QVERIFY(!gridModel->sortAscending());
+        }
+    }
 }
 
 QTEST_MAIN(UiTests)
