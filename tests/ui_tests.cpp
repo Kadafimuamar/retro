@@ -63,6 +63,19 @@ void UiTests::legacyCoverBackend()
     QVERIFY(!wrapper->property("editable").toBool());
 }
 
+static QQuickItem* visibleText(QQuickItem* item, const QString& text)
+{
+    if (!item->isVisible())
+        return nullptr;
+    if (item->property("text").toString() == text)
+        return item;
+    for (auto* child : item->childItems()) {
+        if (auto* match = visibleText(child, text))
+            return match;
+    }
+    return nullptr;
+}
+
 void UiTests::shelfNavigation()
 {
     QTemporaryDir dir;
@@ -131,9 +144,14 @@ void UiTests::shelfNavigation()
     QTest::keyClick(window, Qt::Key_Down);
     QTest::keyClick(window, Qt::Key_Return);
     QTRY_COMPARE(shell->property("page").toString(), QString("collections"));
+    // The catalogue above has no built date, so the subtitle must not
+    // end with a dangling "catalogue built".
+    QTRY_VERIFY(visibleText(shell, "1 series  ·  1 of 2 collected"));
 
     QTest::keyClick(window, Qt::Key_Return);
     QTRY_COMPARE(shell->property("page").toString(), QString("franchise"));
+    // Its entries have no years either, so there is no "since 0".
+    QTRY_VERIFY(visibleText(shell, "1 of 2 collected  ·  1 missing"));
     api.refreshLibrary();
     QTRY_VERIFY(!api.refreshing());
     QCOMPARE(shell->property("page").toString(), QString("franchise"));
@@ -205,19 +223,6 @@ void UiTests::shelfNavigation()
     QTRY_VERIFY(!shell->property("inDetail").toBool());
 
     QVERIFY2(errors.isEmpty(), qPrintable(errors.join('\n')));
-}
-
-static QQuickItem* visibleText(QQuickItem* item, const QString& text)
-{
-    if (!item->isVisible())
-        return nullptr;
-    if (item->property("text").toString() == text)
-        return item;
-    for (auto* child : item->childItems()) {
-        if (auto* match = visibleText(child, text))
-            return match;
-    }
-    return nullptr;
 }
 
 void UiTests::recentlyAddedSort()
