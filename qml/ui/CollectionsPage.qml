@@ -17,9 +17,12 @@ FocusScope {
         scale_: root.scale_
         title: "Collections"
         subtitle: api.catalogue.loaded
-                  ? api.catalogue.franchises.count + " series  ·  "
-                    + api.catalogue.totalOwned + " of " + api.catalogue.totalGames
-                    + " collected  ·  catalogue built " + api.catalogue.built
+                  ? [api.catalogue.franchises.count + " series",
+                     api.catalogue.totalOwned + " of " + api.catalogue.totalGames
+                         + " collected",
+                     api.catalogue.built
+                         ? "catalogue built " + api.catalogue.built : ""]
+                        .filter(function(part) { return !!part }).join("  ·  ")
                   : "No catalogue yet"
         onClosed: root.closed()
     }
